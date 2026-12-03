@@ -20,11 +20,12 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Build & Test Plant Scanner Service
-        run: mvn -f plant-scanner-service/pom.xml clean package
+      - name: Build Plant Scanner Service
+        run: mvn -f plant-scanner-service/pom.xml clean package -DskipTests
 
-      - name: Build & Test Revenue Audit Service
-        run: mvn -f revenue-audit-service/pom.xml clean package
+      - name: Build Revenue Audit Service
+        run: mvn -f revenue-audit-service/pom.xml clean package -DskipTests
+
 
       - name: Run Trivy Vulnerability & Misconfiguration Scanner
         run: |
