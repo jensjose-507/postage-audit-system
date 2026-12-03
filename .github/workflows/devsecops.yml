@@ -26,11 +26,7 @@ jobs:
       - name: Build Revenue Audit Service
         run: mvn -f revenue-audit-service/pom.xml clean package -DskipTests
 
-
       - name: Run Trivy Vulnerability & Misconfiguration Scanner
         run: |
-          sudo apt-get update && sudo apt-get install -y wget apt-transport-https gnupg
-          wget -qO - https://github.io | gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
-          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://github.io generic main" | sudo tee /etc/apt/sources.list.d/trivy.list
-          sudo apt-get update && sudo apt-get install -y trivy
+          curl -sfL https://githubusercontent.com | sudo sh -s -- -b /usr/local/bin
           trivy fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL .
