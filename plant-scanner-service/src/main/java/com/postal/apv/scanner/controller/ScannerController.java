@@ -3,6 +3,8 @@ package com.postal.apv.scanner.controller;
 import com.postal.apv.events.PackageMeasurementEvent;
 import com.postal.apv.scanner.model.PlantScanRecord;
 import com.postal.apv.scanner.repository.PlantScanRepository;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,20 +22,21 @@ public class ScannerController {
     private final KafkaTemplate<String, PackageMeasurementEvent> kafkaTemplate;
 
     public record ScanSubmission(
+            @NotBlank @Pattern(regexp = "^[A-Z0-9]{10,30}$", message = "Invalid tracking number format")
             String trackingNumber,
-            String facilityId,
-            String declaredService,
-            double declaredWeightLbs,
-            double paidAmount,
-            double actualWeightLbs,
-            double lengthIn,
-            double widthIn,
-            double heightIn,
-            String detectedPackaging
+            @NotBlank String facilityId,
+            @NotBlank String declaredService,
+            @Positive double declaredWeightLbs,
+            @PositiveOrZero double paidAmount,
+            @Positive double actualWeightLbs,
+            @Positive double lengthIn,
+            @Positive double widthIn,
+            @Positive double heightIn,
+            @NotBlank String detectedPackaging
     ) {}
 
     @PostMapping("/dimension")
-    public ResponseEntity<PlantScanRecord> ingestDimensionScan(@RequestBody ScanSubmission req) {
+    public ResponseEntity<PlantScanRecord> ingestDimensionScan(@Valid @RequestBody ScanSubmission req) {
         LocalDateTime now = LocalDateTime.now();
 
         PlantScanRecord saved = repository.save(PlantScanRecord.builder()
