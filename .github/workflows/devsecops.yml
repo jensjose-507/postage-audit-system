@@ -27,8 +27,9 @@ jobs:
         run: mvn -f revenue-audit-service/pom.xml clean package
 
       - name: Run Trivy Vulnerability & Misconfiguration Scanner
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: 'fs'
-          scan-ref: '.'
-          severity: 'CRITICAL,HIGH'
+        run: |
+          sudo apt-get update && sudo apt-get install -y wget apt-transport-https gnupg
+          wget -qO - https://github.io | gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
+          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://github.io generic main" | sudo tee /etc/apt/sources.list.d/trivy.list
+          sudo apt-get update && sudo apt-get install -y trivy
+          trivy fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL .
