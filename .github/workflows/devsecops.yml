@@ -28,5 +28,9 @@ jobs:
 
       - name: Run Trivy Vulnerability & Misconfiguration Scanner
         run: |
-          curl -sfL https://githubusercontent.com | sudo sh -s -- -b /usr/local/bin
+          TRIVY_VERSION=0.58.1
+          curl -fL "https://github.com${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" -o trivy.tar.gz
+          tar -xzf trivy.tar.gz trivy
+          sudo mv trivy /usr/local/bin/
+          rm trivy.tar.gz
           trivy fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL .
