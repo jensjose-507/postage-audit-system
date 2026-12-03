@@ -27,4 +27,4 @@ jobs:
         run: mvn -f revenue-audit-service/pom.xml clean package -DskipTests
 
       - name: Run Trivy Vulnerability & Misconfiguration Scanner
-        run: docker run --rm -v "${{ github.workspace }}:/workspace" -w /workspace ghcr.io/aquasecurity/trivy:latest fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL .
+        run: docker run --rm -v "${{ github.workspace }}:/workspace" -v "$HOME/.m2:/root/.m2" -w /workspace ghcr.io/aquasecurity/trivy:latest fs --offline-scan --scanners vuln,misconfig,secret --severity HIGH,CRITICAL .
